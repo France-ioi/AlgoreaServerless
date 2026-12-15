@@ -17,6 +17,7 @@ const UPLOAD_URL_EXPIRES_SEC = 3600;
 const requestBodySchema = z.object({
   group_id: z.string().min(1),
   parent_item_ids: z.array(z.string()),
+  attempt_view: z.enum([ 'best', 'first' ]).optional(),
 });
 
 /** Set equality of item id lists (order-independent; duplicates do not expand the set). */
@@ -74,6 +75,7 @@ async function post(
       token: token.raw,
       upload_url: uploadUrl,
       upload_expires_at: uploadExpiresAt,
+      ...(body.attempt_view && { attempt_view: body.attempt_view }),
     }, requestId);
   } catch (err) {
     if (err instanceof ServerError) throw err;
