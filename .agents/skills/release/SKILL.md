@@ -82,26 +82,20 @@ Leave the rest of the file untouched.
 
 ## 7. Commit, tag and push
 
-The release command, with the real version:
+Run this command, with the real version. Approval of the proposal in step 5 is the go-ahead: do not show the command for the user to run, and do not wait for another confirmation.
 
 ```bash
 VERSION=X.Y.Z; git add CHANGELOG.md && git commit -m "Release $VERSION" && git tag -a -m "Release v$VERSION" v$VERSION && git push origin v$VERSION && git push origin master
 ```
 
-- **Interactive**: show it, explain it commits the changelog, creates the annotated tag and pushes both, and tell the user they can either run it or reply **"do it"**. On "do it", run exactly this command, nothing else. If the user runs it themselves, wait for them to say it is done.
-- **Auto mode**: run it.
-
 If any part fails, stop and report the output; leave recovery (retries, tag deletion, force pushes) to the user.
 
 ## 8. GitHub release
 
-CI does not create GitHub releases for this repo (it only notifies ops on tags); this step does. Check the tag reached `origin` (`git ls-remote --tags origin vX.Y.Z`), then build the notes from the new section's bullets and create the release:
+CI does not create GitHub releases for this repo (it only notifies ops on tags); this step does. Check the tag reached `origin` (`git ls-remote --tags origin vX.Y.Z`), then build the notes from the new section's bullets and create the release. Run it; do not wait for another confirmation.
 
 ```bash
 VERSION=X.Y.Z; awk '/^## /{n++; next} n==1 && NF' CHANGELOG.md > /tmp/release-notes-v$VERSION.md && gh release create v$VERSION --verify-tag --title "Release $VERSION" --notes-file /tmp/release-notes-v$VERSION.md
 ```
-
-- **Interactive**: show the command and the notes, and wait for **"do it"** (or the user doing it themselves).
-- **Auto mode**: run it.
 
 No assets are attached; `gh` marks it as the latest release. End with a summary: version, entries, release URL, anything flagged.
