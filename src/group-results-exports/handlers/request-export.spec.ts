@@ -101,6 +101,23 @@ describe('requestExport', () => {
     );
   });
 
+  it('should forward attempt_view in the event detail', async () => {
+    await handle(
+      makeReq({ body: { group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: 'first' } }),
+      makeResp(),
+    );
+    expect(mockPublishEvent).toHaveBeenCalledWith(
+      'group_results_export_requested',
+      expect.objectContaining({ attempt_view: 'first' }),
+      'req-1',
+    );
+  });
+
+  it('should omit attempt_view from the event detail when absent from the body', async () => {
+    await handle(makeReq(), makeResp());
+    expect(mockPublishEvent.mock.calls[0][1]).not.toHaveProperty('attempt_view');
+  });
+
   it('should throw Forbidden when body does not match token', async () => {
     await expect(
       handle(makeReq({ body: { group_id: '999', parent_item_ids: [ '210' ] } }), makeResp()),
