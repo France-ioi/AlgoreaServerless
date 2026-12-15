@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [v2.8.0](https://github.com/France-ioi/AlgoreaServerless/compare/v2.7.0...v2.8.0) - 2026-12-15
+
+- add optional `attempt_view` (`best` | `first`) to the `POST /group-results-exports` body, forwarded to the `group_results_export_requested` event (omitted when absent; any other value returns `400`)
+
 ## [v2.7.0](https://github.com/France-ioi/AlgoreaServerless/compare/v2.6.5...v2.7.0) - 2026-09-22
 
 - add async group-results ZIP export: `POST /group-results-exports` and `GET /group-results-exports/:exportId/download-url`
