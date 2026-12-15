@@ -103,6 +103,36 @@ describe('E2E: Group results exports', () => {
         expect.stringMatching(/^[0-9a-f-]{36}$/),
       );
     });
+
+    it('should forward attempt_view to the export requested event', async () => {
+      const token = await groupResultsToken();
+      const event = mockALBEvent({
+        path: '/sls/group-results-exports',
+        httpMethod: 'POST',
+        headers: { authorization: `Bearer ${token}` },
+        body: JSON.stringify({ group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: 'first' }),
+      });
+      const result = await globalHandler(event, {} as never) as { statusCode: number };
+      expect(result.statusCode).toBe(202);
+      expect(mockPublishEvent).toHaveBeenCalledWith(
+        'group_results_export_requested',
+        expect.objectContaining({ attempt_view: 'first' }),
+        expect.any(String),
+      );
+    });
+
+    it('should return 400 for an invalid attempt_view', async () => {
+      const token = await groupResultsToken();
+      const event = mockALBEvent({
+        path: '/sls/group-results-exports',
+        httpMethod: 'POST',
+        headers: { authorization: `Bearer ${token}` },
+        body: JSON.stringify({ group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: 'last' }),
+      });
+      const result = await globalHandler(event, {} as never) as { statusCode: number };
+      expect(result.statusCode).toBe(400);
+      expect(mockPublishEvent).not.toHaveBeenCalled();
+    });
   });
 
   describe('GET /sls/group-results-exports/:exportId/download-url', () => {
