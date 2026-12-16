@@ -11,7 +11,7 @@
 | `npm run test:e2e-stripe` | Stripe e2e (`STAGE=e2e-test`, needs a Stripe test key) |
 | `npm test -- path/to/file.spec.ts` | one file, in whichever project matches it |
 
-CI runs `npm run test:unit` without Java, and `npm test` (with the `stripe-tests` context) plus lint as separate jobs ([deploy.md](deploy.md)).
+CI runs `npm run test:unit` without Java, and `npm test` for the `db` and `e2e` projects (Java, DynamoDB Local, `stripe-tests` context), plus lint, as separate jobs ([deploy.md](deploy.md)). Together the test jobs run every spec.
 
 ## Infrastructure
 

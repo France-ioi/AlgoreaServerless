@@ -4,8 +4,8 @@ import { DynamoDB } from '@aws-sdk/client-dynamodb';
 let dynamoProcess: ChildProcess;
 
 export default async (): Promise<void> => {
-  // Table names and other env vars live in jest.env.ts. This process only
-  // starts DynamoDB Local for the db project.
+  // Env vars are set in jest.env.ts, which runs in the test worker. This
+  // process is the db project's global setup: boot DynamoDB Local and create tables.
   console.log('Starting DynamoDB Local...');
 
   dynamoProcess = spawn('npx', [
