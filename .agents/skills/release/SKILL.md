@@ -21,6 +21,8 @@ git fetch origin
 git rev-list --left-right --count master...origin/master
 ```
 
+If `git fetch origin` fails over SSH, use the [HTTPS fallback](#https-fallback).
+
 Stop unless: on `master`, empty porcelain output, and the count is `0	0` (local `master` neither ahead of nor behind `origin/master`).
 
 ## 2. Read current version
@@ -82,13 +84,18 @@ Leave the rest of the file untouched.
 
 ## 7. Commit, tag and push
 
-Run this command, with the real version. Approval of the proposal in step 5 is the go-ahead: do not show the command for the user to run, and do not wait for another confirmation.
+Run this command yourself, with the real version. Approval of the proposal in step 5 is the go-ahead for steps 7 and 8, in both modes: carry them through to the published release without another confirmation.
 
 ```bash
 VERSION=X.Y.Z; git add CHANGELOG.md && git commit -m "Release $VERSION" && git tag -a -m "Release v$VERSION" v$VERSION && git push origin v$VERSION && git push origin master
 ```
 
-If any part fails, stop and report the output; leave recovery (retries, tag deletion, force pushes) to the user.
+Two environment gaps have a set recovery: apply it, continue, and mention it in the final summary.
+
+- **Pre-commit hook cannot run** (`npx: not found`, `husky - command not found`): redo the commit with `git commit --no-verify`, then the rest of the command. The hook only runs `lint-staged` on `*.{ts,tsx}`, so a `CHANGELOG.md`-only commit skips nothing.
+- **SSH to GitHub fails** (`Connection closed`, `Permission denied (publickey)`): push with the [HTTPS fallback](#https-fallback).
+
+Any other failure (rejected push, existing tag, ...): stop and report the output; leave recovery (retries, tag deletion, force pushes) to the user.
 
 ## 8. GitHub release
 
@@ -99,3 +106,17 @@ VERSION=X.Y.Z; awk '/^## /{n++; next} n==1 && NF' CHANGELOG.md > /tmp/release-no
 ```
 
 No assets are attached; `gh` marks it as the latest release. End with a summary: version, entries, release URL, anything flagged.
+
+## HTTPS fallback
+
+When SSH to GitHub fails and `gh auth status` shows a login, run the git commands that talk to `origin` against the HTTPS URL with `gh`'s credentials. The `origin` remote stays unchanged.
+
+```bash
+URL=https://github.com/France-ioi/AlgoreaServerless.git
+ghgit() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
+
+ghgit fetch $URL '+refs/heads/*:refs/remotes/origin/*' --tags          # step 1, instead of git fetch origin
+ghgit push $URL vX.Y.Z && ghgit push $URL master:master \
+  && git update-ref refs/remotes/origin/master master                   # step 7, instead of the two pushes
+git ls-remote --tags $URL vX.Y.Z                                        # step 8 tag check
+```
