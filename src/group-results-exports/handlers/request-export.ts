@@ -52,7 +52,7 @@ async function post(
 
   const exportId = randomUUID();
   const key = buildExportObjectKey(token.userId, exportId);
-  const filename = buildExportZipFilename(token.groupId, token.itemIds);
+  const filename = buildExportZipFilename(token.groupId, token.itemIds, body.attempt_view);
   const contentDisposition = contentDispositionAttachment(filename);
 
   let uploadUrl: string;
