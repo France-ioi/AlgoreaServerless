@@ -87,10 +87,10 @@ This will open an interactive Swagger UI in your browser where you can explore t
 ## Test
 
 ```sh
-npm test                  # Run all tests
-npm run test:unit         # Run unit tests only (no E2E)
-npm run test:e2e          # Run E2E tests only
-npm run test:e2e-stripe   # Run Stripe E2E tests (requires config.e2e-test.json)
+npm test                  # Run all tests (starts DynamoDB Local for DB specs)
+npm run test:unit         # Unit tests only (no DynamoDB, no E2E)
+npm run test:e2e          # E2E tests only (starts DynamoDB Local when a DB spec matches)
+npm run test:e2e-stripe   # Stripe E2E tests (requires config.e2e-test.json)
 ```
 
 ## Deploy code on AWS

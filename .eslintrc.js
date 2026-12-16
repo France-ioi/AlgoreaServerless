@@ -75,7 +75,7 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['*.spec.ts', '**/*.spec.ts', '**/testutils/*.ts', 'jest.setup.ts', 'jest.teardown.ts'],
+      files: ['*.spec.ts', '**/*.spec.ts', '**/testutils/*.ts', 'jest.env.ts', 'jest.setup.ts', 'jest.teardown.ts'],
       rules: {
         '@typescript-eslint/no-floating-promises': 'off',
         '@typescript-eslint/unbound-method': 'off',

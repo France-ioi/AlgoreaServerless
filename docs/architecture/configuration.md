@@ -2,7 +2,7 @@
 
 ## Environment variables
 
-Set in `serverless.yml` (`provider.environment`); `useDotenv: true` loads `.env`. Tests set their own in `jest.setup.ts`.
+Set in `serverless.yml` (`provider.environment`); `useDotenv: true` loads `.env`. Tests set their own in `jest.env.ts`.
 
 | Variable | Source / default | Purpose |
 |----------|------------------|---------|
@@ -25,7 +25,7 @@ Set in `serverless.yml` (`provider.environment`); `useDotenv: true` loads `.env`
 | Stage | DynamoDB | WS push | Notes |
 |-------|----------|---------|-------|
 | `local` | `localhost:7000` in-memory (`npm start` = `sls offline start`) | `localhost:3001` | |
-| `test` | `localhost:8000` (DynamoDB Local started by `jest.setup.ts`), fake credentials | mocked in tests | |
+| `test` | `localhost:8000` (DynamoDB Local started by `jest.setup.ts` for `*.db.spec.ts`), fake credentials | mocked in tests | |
 | `dev` | AWS | `APIGW_ENDPOINT` | the only stage allowing `NO_SIG_CHECK=1` |
 | `production` (and others) | AWS | `APIGW_ENDPOINT` | |
 

@@ -56,7 +56,8 @@ AlgoreaServerless/
 │   └── ws-messages.ts         # app-level WS push message types
 ├── scripts/                   # one-off DynamoDB migration / backfill scripts
 ├── serverless.yml             # env vars, IAM, DynamoDB table resources
-└── jest.setup.ts              # starts DynamoDB Local and creates test tables
+├── jest.env.ts                # test env vars (every Jest project)
+└── jest.setup.ts              # db project: starts DynamoDB Local and creates test tables
 ```
 
 Feature modules (`forum/`, `portal/`, `group-results-exports/`) own their `routes.ts`, `handlers/`, token, and models. App-level features split the same pieces across `routes/`, `handlers/` and `dbmodels/`.

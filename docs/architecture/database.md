@@ -81,6 +81,6 @@ Single-entity tables:
 ## Adding a table
 
 1. `serverless.yml`: resource, `TABLE_*` env var, IAM ARN (plus `/index/*` if it has GSIs).
-2. `jest.setup.ts`: env var and `createTable` entry with the same keys and GSIs.
+2. `jest.env.ts`: the `TABLE_*` env var. `jest.setup.ts`: a `createTable` entry with the same keys and GSIs.
 3. `Table` subclass passing the env var name, overriding `pkAttribute` / `skAttribute` if needed, and a singleton export.
 4. Reshaping existing data needs a one-off script in `scripts/` (see the `migrate-*.ts` scripts).
