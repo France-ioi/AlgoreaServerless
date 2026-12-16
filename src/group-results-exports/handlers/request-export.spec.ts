@@ -113,6 +113,30 @@ describe('requestExport', () => {
     );
   });
 
+  it('should sign the first-attempt filename of the backend ZIP in the first-attempt view', async () => {
+    await handle(
+      makeReq({ body: { group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: 'first' } }),
+      makeResp(),
+    );
+    expect(mockPresignPut).toHaveBeenCalledWith(
+      expect.any(String),
+      'attachment; filename="groups_progress_with_answers_for_group-456-and_child_items_of-210-220-first_attempt.zip"',
+      3600,
+    );
+  });
+
+  it.each([ undefined, 'best' ])('should sign the best-results filename of the backend ZIP when attempt_view is %s', async attemptView => {
+    await handle(
+      makeReq({ body: { group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: attemptView } }),
+      makeResp(),
+    );
+    expect(mockPresignPut).toHaveBeenCalledWith(
+      expect.any(String),
+      'attachment; filename="groups_progress_with_answers_for_group-456-and_child_items_of-210-220.zip"',
+      3600,
+    );
+  });
+
   it('should omit attempt_view from the event detail when absent from the body', async () => {
     await handle(makeReq(), makeResp());
     expect(mockPublishEvent.mock.calls[0][1]).not.toHaveProperty('attempt_view');

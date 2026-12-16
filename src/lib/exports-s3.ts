@@ -56,8 +56,9 @@ export function buildExportObjectKey(userId: string, exportId: string): string {
  * Filename must match the backend ZIP generator so the worker's PUT
  * Content-Disposition equals the signed header.
  */
-export function buildExportZipFilename(groupId: string, itemIds: string[]): string {
-  return `groups_progress_with_answers_for_group-${groupId}-and_child_items_of-${itemIds.join('-')}.zip`;
+export function buildExportZipFilename(groupId: string, itemIds: string[], attemptView?: 'best' | 'first'): string {
+  const suffix = attemptView === 'first' ? '-first_attempt' : '';
+  return `groups_progress_with_answers_for_group-${groupId}-and_child_items_of-${itemIds.join('-')}${suffix}.zip`;
 }
 
 export function contentDispositionAttachment(filename: string): string {
