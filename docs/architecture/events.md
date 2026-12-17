@@ -57,7 +57,7 @@ Module registration functions are wired in `src/handlers.ts` via `ebServer.regis
 
 ## Outbound events (`src/lib/eventbridge.ts`)
 
-`publishEvent(detailType, payload, requestId?)` puts one event on `EVENT_BUS_NAME` with `Source: algoreaserverless.<STAGE>` and the same envelope (`version: "1.0"`, `source_app: "algoreaserverless"`, `instance: STAGE`). It throws `ServerError` when `STAGE` or `EVENT_BUS_NAME` is unset or the entry fails. Only producer today: `group_results_export_requested`.
+`publishEvent(detailType, payload, requestId?)` puts one event on `EVENT_BUS_NAME` with `Source: algoreaserverless.<STAGE>` and the same envelope (`version: "1.0"`, `source_app: "algoreaserverless"`, `instance: STAGE`). It throws `ServerError` when `STAGE` or `EVENT_BUS_NAME` is unset or the entry fails. Only producer today: `group_results_export_requested`, payload `export_id`, `token`, `upload_url`, `upload_expires_at`, `filename` (the name signed into the presigned PUT), and optional `attempt_view` (`best` | `first`, omitted when the request omits it). See [group-results-export.md](group-results-export.md).
 
 ## Adding an event
 

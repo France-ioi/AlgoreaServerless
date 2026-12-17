@@ -75,6 +75,7 @@ async function post(
       token: token.raw,
       upload_url: uploadUrl,
       upload_expires_at: uploadExpiresAt,
+      filename,
       ...(body.attempt_view && { attempt_view: body.attempt_view }),
     }, requestId);
   } catch (err) {

@@ -113,6 +113,22 @@ describe('requestExport', () => {
     );
   });
 
+  it.each([
+    [ undefined, 'groups_progress_with_answers_for_group-456-and_child_items_of-210-220.zip' ],
+    [ 'best', 'groups_progress_with_answers_for_group-456-and_child_items_of-210-220.zip' ],
+    [ 'first', 'groups_progress_with_answers_for_group-456-and_child_items_of-210-220-first_attempt.zip' ],
+  ])('should publish the filename it signed when attempt_view is %s', async (attemptView, filename) => {
+    await handle(
+      makeReq({ body: { group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: attemptView } }),
+      makeResp(),
+    );
+    expect(mockPublishEvent).toHaveBeenCalledWith(
+      'group_results_export_requested',
+      expect.objectContaining({ filename }),
+      'req-1',
+    );
+  });
+
   it('should sign the first-attempt filename of the backend ZIP in the first-attempt view', async () => {
     await handle(
       makeReq({ body: { group_id: '456', parent_item_ids: [ '210', '220' ], attempt_view: 'first' } }),
