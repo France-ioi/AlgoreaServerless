@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [v2.9.0](https://github.com/France-ioi/AlgoreaServerless/compare/v2.8.1...v2.9.0) - 2026-12-17
+
+- publish `filename` on `group_results_export_requested`: the ZIP name signed into the presigned PUT, so the worker uploads with that name (it rebuilds the name only when `filename` is absent)
+
 ## [v2.8.1](https://github.com/France-ioi/AlgoreaServerless/compare/v2.8.0...v2.8.1) - 2026-12-16
 
 - fix first-attempt group-results ZIP exports (`attempt_view: first`) failing with `upload_failed`: the presigned upload URL now signs the `-first_attempt` ZIP filename used by the backend
