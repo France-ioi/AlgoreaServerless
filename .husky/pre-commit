@@ -1,4 +1,5 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-npx --no-install lint-staged
+# Installed binary only, same as `npx --no-install`: do not fetch lint-staged, and do not require npx on PATH.
+node "$(dirname "$0")/../node_modules/lint-staged/bin/lint-staged.js"
