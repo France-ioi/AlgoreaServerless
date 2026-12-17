@@ -92,7 +92,7 @@ VERSION=X.Y.Z; git add CHANGELOG.md && git commit -m "Release $VERSION" && git t
 
 Two environment gaps have a set recovery: apply it, continue, and mention it in the final summary.
 
-- **Pre-commit hook cannot run** (`npx: not found`, `husky - command not found`): redo the commit with `git commit --no-verify`, then the rest of the command. The hook only runs `lint-staged` on `*.{ts,tsx}`, so a `CHANGELOG.md`-only commit skips nothing.
+- **Pre-commit hook cannot run** (`husky - command not found`): redo the commit with `git commit --no-verify`, then the rest of the command. The hook runs the local lint-staged binary with `node` and does not need `npx`. A missing `npx` is not a reason to pass `--no-verify`. The hook only runs `lint-staged` on `*.{ts,tsx}`, so a `CHANGELOG.md`-only commit skips nothing.
 - **SSH to GitHub fails** (`Connection closed`, `Permission denied (publickey)`): push with the [HTTPS fallback](#https-fallback).
 
 Any other failure (rejected push, existing tag, ...): stop and report the output; leave recovery (retries, tag deletion, force pushes) to the user.
