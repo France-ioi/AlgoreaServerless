@@ -4,27 +4,31 @@
 
 | Command | Runs |
 |---------|------|
-| `npm test` | everything |
-| `npm run test:unit` | everything except `e2e` paths |
-| `npm run test:e2e` | `e2e` paths only |
-| `npm run test:db` | `dbmodels` paths |
+| `npm test` | every project: `unit`, `e2e`, and `db` |
+| `npm run test:unit` | `unit` project only (no DynamoDB, no `e2e` paths) |
+| `npm run test:e2e` | `e2e` paths (`e2e` project, plus `*.db.spec.ts` under `e2e/`) |
+| `npm run test:db` | `dbmodels` paths in the `db` project |
 | `npm run test:e2e-stripe` | Stripe e2e (`STAGE=e2e-test`, needs a Stripe test key) |
-| `npm test -- path/to/file.spec.ts` | one file |
+| `npm test -- path/to/file.spec.ts` | one file, in whichever project matches it |
 
-CI runs unit, e2e (with the `stripe-tests` context) and lint as separate jobs ([deploy.md](deploy.md)).
+CI runs `npm run test:unit` without Java, and `npm test` for the `db` and `e2e` projects (Java, DynamoDB Local, `stripe-tests` context), plus lint, as separate jobs ([deploy.md](deploy.md)). Together the test jobs run every spec.
 
 ## Infrastructure
 
-- Jest with `ts-jest`, Node environment, V8 coverage, 30 s default timeout; files matching `*.spec.ts` / `*.test.ts`.
-- `jest.setup.ts` (global setup) sets test env vars, starts DynamoDB Local on port 8000 (in-memory) and creates every table. Its table definitions duplicate `serverless.yml`: keep them in sync.
-- `jest.teardown.ts` stops DynamoDB Local.
-- DynamoDB Local needs Java; install it once with `npm run dynamodb:install`. It lacks some PartiQL features ([database.md](database.md)).
+- Jest with `ts-jest`, Node environment, V8 coverage, 30 s default timeout. Three projects:
+  - `unit`: specs that do not use DynamoDB and are not under `e2e/`. No global setup.
+  - `e2e`: `e2e/` specs that are not `*.db.spec.ts` (portal, group-results exports). No global setup, so they do not need Java. Kept out of `unit` because the Stripe specs need a test key that the unit CI job does not have.
+  - `db`: `*.db.spec.ts`. Global setup starts DynamoDB Local.
+- `passWithNoTests` is on so a path that matches only one project (a single file, `test:db`) does not fail the others.
+- `jest.env.ts` (`setupFiles`) sets test env vars for every project. It runs in the test worker; `globalSetup` does not, and the unit project never runs it.
+- `jest.setup.ts` (db project global setup) starts DynamoDB Local on port 8000 (in-memory) and creates every table. Its table definitions duplicate `serverless.yml`: keep them in sync. `jest.teardown.ts` stops DynamoDB Local.
+- DynamoDB Local needs Java; install it once with `npm run dynamodb:install`. It lacks some PartiQL features ([database.md](database.md)). `npm run test:unit` does not need either.
 
 ## Layout
 
 - Unit tests sit next to the source as `*.spec.ts`.
-- Model tests (`src/dbmodels/**`, `src/forum/dbmodels/**`) hit DynamoDB Local.
-- E2E tests in a module's `e2e/` folder (`src/forum/e2e`, `src/portal/e2e`, `src/group-results-exports/e2e`) call `globalHandler` with built events and exercise REST, WS and DB together.
+- Specs that talk to DynamoDB Local are named `*.db.spec.ts` (models, handlers and services that use `docClient` / `testutils/db`, and forum e2e). A new one that keeps the plain `*.spec.ts` name runs in `unit` and fails when it cannot reach the database.
+- E2E tests in a module's `e2e/` folder (`src/forum/e2e`, `src/portal/e2e`, `src/group-results-exports/e2e`) call `globalHandler` with built events. Forum e2e hit the database (`*.db.spec.ts`); portal and group-results exports do not.
 
 ## Test utilities (`src/testutils/`)
 

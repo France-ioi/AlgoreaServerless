@@ -4,23 +4,8 @@ import { DynamoDB } from '@aws-sdk/client-dynamodb';
 let dynamoProcess: ChildProcess;
 
 export default async (): Promise<void> => {
-  // Set test environment variables
-  process.env.TABLE_FORUM = 'alg-sls-test-forum';
-  process.env.TABLE_NOTIFICATIONS = 'alg-sls-test-notifications';
-  process.env.TABLE_CONNECTIONS = 'alg-sls-test-connections';
-  process.env.TABLE_STATS = 'alg-sls-test-stats';
-  process.env.TABLE_ACTIVE_USERS = 'alg-sls-test-active-users';
-  process.env.TABLE_USER_TASK_ACTIVITIES = 'alg-sls-test-user-task-activities';
-  process.env.TABLE_USER_TASK_STATS = 'alg-sls-test-user-task-stats';
-  process.env.STAGE = 'test';
-  process.env.APIGW_ENDPOINT = 'http://localhost:3001';
-  process.env.BACKEND_PUBLIC_KEY = ''; // Will be set by token generator in tests
-  process.env.API_BASE = 'sls';
-  process.env.EVENT_BUS_NAME = 'algorea';
-  process.env.EXPORTS_BUCKET = 'test-exports-bucket';
-  process.env.EXPORTS_PREFIX = 'temp-files/signed-url-access/group-results-exports/test';
-
-  // Start DynamoDB Local
+  // Env vars are set in jest.env.ts, which runs in the test worker. This
+  // process is the db project's global setup: boot DynamoDB Local and create tables.
   console.log('Starting DynamoDB Local...');
 
   dynamoProcess = spawn('npx', [

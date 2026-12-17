@@ -6,8 +6,8 @@ You are an expert in TypeScript and AWS serverless backends. Write functional, m
 
 ## Gates
 
-- `npm run lint` and `npm test` pass. Tests start DynamoDB Local themselves; run `npm run dynamodb:install` once per machine.
-- Every added or changed behaviour has a colocated `*.spec.ts`. Mocking and e2e rules: [testing.md](docs/architecture/testing.md).
+- `npm run lint` and `npm test` pass. `npm test` starts DynamoDB Local for `*.db.spec.ts` (needs Java; run `npm run dynamodb:install` once per machine). `npm run test:unit` does not.
+- Every added or changed behaviour has a colocated `*.spec.ts`. Name it `*.db.spec.ts` when it talks to DynamoDB Local. Mocking and e2e rules: [testing.md](docs/architecture/testing.md).
 - Portal REST changes update [`src/portal/openapi.yaml`](src/portal/openapi.yaml).
 
 ## Comments
@@ -28,7 +28,7 @@ Write **why-comments** only: non-obvious choice, hardcoded threshold or limit, A
 - Each model group has its own **dedicated table and key schema** (not single-table). Tables, keys, GSIs, TTLs: [database.md](docs/architecture/database.md).
 - Models extend `Table` (`src/dbmodels/table.ts`) and go through its protected methods. When none fits, add a reusable method to `Table`. The raw `this.db.send` calls in `user-connections.ts` and `user-task-stats.ts` are gaps in `Table`: move them into `Table` methods when you touch that code.
 - PartiQL (`sqlRead` / `sqlWrite`) for reads, updates and deletes; `insertIfNotExists` for write-once rows, because PartiQL `INSERT` fails on SDK retries (rationale in `table.ts`).
-- A new table is declared in four places: `serverless.yml` resources, the IAM statement, the `TABLE_*` env var, and `jest.setup.ts`.
+- A new table is declared in `serverless.yml` resources, the IAM statement, the `TABLE_*` env var, `jest.env.ts`, and the `createTable` list in `jest.setup.ts`.
 
 ## Branch docs (read when in scope)
 
