@@ -54,8 +54,9 @@ export function buildExportObjectKey(userId: string, exportId: string): string {
 
 /**
  * Name signed into the presigned PUT and published on group_results_export_requested.
- * The worker echoes this string; it does not rebuild it. Same pattern as the synchronous
- * ZIP endpoint, with `-first_attempt` before `.zip` when attemptView is `first`.
+ * The worker echoes this string. It rebuilds the name only when the event has no filename
+ * (published before this field). Same pattern as the synchronous ZIP endpoint, with
+ * `-first_attempt` before `.zip` when attemptView is `first`.
  */
 export function buildExportZipFilename(groupId: string, itemIds: string[], attemptView?: 'best' | 'first'): string {
   const suffix = attemptView === 'first' ? '-first_attempt' : '';

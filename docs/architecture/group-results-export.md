@@ -15,7 +15,7 @@ Async ZIP export of a group's progress and answers. AlgoreaBackend's worker buil
 
 - **Ownership is the key path.** The S3 key embeds `user_id` from the token, so one user cannot download another's export. There is no table.
 - **Token claims are authoritative** for `userId` / `groupId` / `itemIds`; `group_name` and item titles in the completion payload are display data only.
-- `filename` on the event is the name signed into the presigned PUT. The worker echoes it in `Content-Disposition` and does not rebuild it. Pattern: `groups_progress_with_answers_for_group-{groupId}-and_child_items_of-{itemIds joined by -}.zip`, with `-first_attempt` before `.zip` when `attempt_view` is `first`.
+- `filename` on the event is the name signed into the presigned PUT. The worker echoes it in `Content-Disposition`. An event with no `filename` (published before this field) is the only case where the worker uses the name it builds locally. Pattern: `groups_progress_with_answers_for_group-{groupId}-and_child_items_of-{itemIds joined by -}.zip`, with `-first_attempt` before `.zip` when `attempt_view` is `first`.
 - The S3 client signs with `requestChecksumCalculation: 'WHEN_REQUIRED'`: the worker's plain HTTP PUT cannot send `x-amz-checksum-*` headers.
 - Objects are deleted by a bucket lifecycle rule owned by ops, not by this service.
 
