@@ -84,8 +84,38 @@ export class Notifications extends Table {
     return this.insertIfNotExists({
       userId: itemsUnlockedDedupePk(userId, fingerprint),
       creationTime: ITEMS_UNLOCKED_DEDUPE_SK,
+      status: 'pending',
       ttl: Math.floor(Date.now() / 1000) + ITEMS_UNLOCKED_DEDUPE_TTL_SECONDS,
     });
+  }
+
+  async getItemsUnlockedDedupeStatus(
+    userId: string, fingerprint: string,
+  ): Promise<'pending' | 'delivered' | undefined> {
+    const results = await this.query({
+      pk: itemsUnlockedDedupePk(userId, fingerprint),
+      projectionAttributes: [ 'status' ],
+      limit: 1,
+    });
+    const status = results[0]?.status;
+    if (status === 'pending' || status === 'delivered') return status;
+    return undefined;
+  }
+
+  async markItemsUnlockedDedupeDelivered(userId: string, fingerprint: string): Promise<void> {
+    await this.sqlWrite({
+      query: `UPDATE "${this.tableName}" SET status = ? WHERE userId = ? AND creationTime = ?`,
+      params: [ 'delivered', itemsUnlockedDedupePk(userId, fingerprint), ITEMS_UNLOCKED_DEDUPE_SK ],
+    });
+  }
+
+  async hasItemsUnlockedNotification(userId: string, payload: Record<string, unknown>): Promise<boolean> {
+    const stored = await this.getNotifications(userId, 50);
+    return stored.some(notification =>
+      notification.notificationType === 'items-unlocked' &&
+      notification.payload.unlockSourceItemId === payload.unlockSourceItemId &&
+      notification.payload.participantId === payload.participantId &&
+      JSON.stringify(notification.payload.unlockedItemIds) === JSON.stringify(payload.unlockedItemIds));
   }
 
   /**

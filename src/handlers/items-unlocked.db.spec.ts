@@ -10,7 +10,7 @@ jest.mock('../websocket-client', () => ({
 import { handleItemsUnlocked } from './items-unlocked';
 import { ItemsUnlockedPayload } from '../events/items-unlocked';
 import { EventEnvelope } from '../utils/lambda-eventbus-server';
-import { Notifications } from '../dbmodels/notifications';
+import { Notifications, notificationsTable } from '../dbmodels/notifications';
 import { UserConnections } from '../dbmodels/user-connections';
 import { docClient } from '../dynamodb';
 import { NotificationAction } from '../ws-messages';
@@ -163,6 +163,16 @@ describe('handleItemsUnlocked', () => {
     });
   });
 
+  it('notifies nobody when member_ids is present and empty', async () => {
+    const payload = createMockPayload({
+      participant_id: '900',
+      member_ids: [],
+    });
+    await handleItemsUnlocked(payload, createMockEnvelope(payload));
+
+    expect(await notifications.getNotifications('900', 10)).toHaveLength(0);
+  });
+
   it('creates no duplicate notification when the same event is delivered twice', async () => {
     await userConnections.insert(connUser, '101');
     const payload = createMockPayload();
@@ -173,6 +183,20 @@ describe('handleItemsUnlocked', () => {
 
     expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
     expect(mockSend).toHaveBeenCalledTimes(1);
+  });
+
+  it('delivers the notification on retry after the first notify failed', async () => {
+    const payload = createMockPayload();
+    const envelope = createMockEnvelope(payload);
+    const insert = jest.spyOn(notificationsTable, 'insertWithSk').mockRejectedValueOnce(new Error('notify write failed'));
+
+    await expect(handleItemsUnlocked(payload, envelope)).rejects.toThrow('notify write failed');
+    expect(await notifications.getNotifications('101', 10)).toHaveLength(0);
+
+    insert.mockRestore();
+    await handleItemsUnlocked(payload, envelope);
+
+    expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
   });
 
   it('stores a second notification when a different unlock arrives for the same user', async () => {

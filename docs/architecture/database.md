@@ -74,7 +74,7 @@ User task activities (`sk` attribute is `time`):
 Single-entity tables:
 
 - **Connections:** `connectionId`, `userId`, `creationTime`, `ttl`; `liveActivityPk = "LIVE_ACTIVITY_SUB"` only while subscribed to live activity; `subscriptionThreadId` `{ participantId, itemId }` so disconnect can delete the thread subscription.
-- **Notifications:** `userId`, `creationTime`, `notificationType`, `payload`, `readTime?` (unset = unread), `ttl`. Exposed to clients with `creationTime` renamed to `sk`. Unlock-notification dedupe claims share this table under `userId` = `items-unlocked-dedupe#{userId}#{fingerprint}` and `creationTime` = `0`, with a one-day TTL ([notifications.md](notifications.md)).
+- **Notifications:** `userId`, `creationTime`, `notificationType`, `payload`, `readTime?` (unset = unread), `ttl`. Exposed to clients with `creationTime` renamed to `sk`. Unlock-notification dedupe claims share this table under `userId` = `items-unlocked-dedupe#{userId}#{fingerprint}` and `creationTime` = `0`, with a one-day TTL and `status` `pending` then `delivered` ([notifications.md](notifications.md)).
 - **Active users:** `userId`, `lastConnectedTime`, `gsiPk = "ALL"`, `ttl`; upserted on every WS connect.
 - **User task stats:** `total_time_spent`, `abstime_begin`, `current_score`, `missingEarlierActivity`, `time_to_reach_{10..100}`, `abstime_{10..100}`. Semantics: [stats-activity.md](stats-activity.md).
 
