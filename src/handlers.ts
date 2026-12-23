@@ -16,6 +16,7 @@ import {
 import errorHandlingMiddleware from './middlewares/error-handling';
 import corsMiddleware from './middlewares/cors';
 import { liveActivityWsActions, liveActivityEventHandlers } from './routes/live-activity';
+import { itemsUnlockedEventHandlers } from './routes/items-unlocked';
 import { handleConnect, handleDisconnect } from './websocket/handlers';
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -73,6 +74,7 @@ ebServer.register(validationEventHandlers);
 ebServer.register(liveActivityEventHandlers);
 ebServer.register(taskActivityEventHandlers);
 ebServer.register(groupResultsExportEventHandlers);
+ebServer.register(itemsUnlockedEventHandlers);
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////

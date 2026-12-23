@@ -15,8 +15,15 @@ The stored notification and the live push are independent: a user with an open t
 | `forum.new_message` | forum message post, to followers who missed the live push ([forum.md](forum.md)) | `{ participantId, itemId, authorId, time, text, uuid }` |
 | `group_results_export.ready` | export completion ([group-results-export.md](group-results-export.md)) | `{ exportId, groupId, groupName, items, filename, sizeBytes, expiresAt }` |
 | `group_results_export.failed` | export completion | `{ exportId, groupId, groupName, items, error }` |
+| `items-unlocked` | `items_unlocked` event handler | `{ unlockSourceItemId, unlockedItemIds, participantId, direct }` (item ids only, no titles) |
 
 Payloads are schemaless in storage; coordinate new types with the frontend.
+
+## Unlock notifications (`src/handlers/items-unlocked.ts`)
+
+`items_unlocked` resolves recipients as `member_ids` when the event lists them (team participant), otherwise `participant_id` (user participant). A direct unlock with `displays_unlocks` true omits `submitter_id`. Propagated unlocks notify every recipient.
+
+Each recipient is notified at most once per fingerprint of participant, unlock source and unlocked item ids. The claim is a write-once row in `TABLE_NOTIFICATIONS` under `items-unlocked-dedupe#…`, with a one-day TTL, so `GET /notifications` never returns it.
 
 ## REST
 

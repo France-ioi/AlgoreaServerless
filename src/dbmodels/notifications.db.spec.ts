@@ -214,4 +214,12 @@ describe('Notifications', () => {
       expect(result[0]?.readTime).toBeUndefined();
     });
   });
+
+  describe('claimItemsUnlockedDedupe', () => {
+    it('lets the first claim succeed and rejects a repeat for the same user and fingerprint', async () => {
+      expect(await notifications.claimItemsUnlockedDedupe(userId, '101#50#60,61')).toBe(true);
+      expect(await notifications.claimItemsUnlockedDedupe(userId, '101#50#60,61')).toBe(false);
+      expect(await notifications.getNotifications(userId, 10)).toHaveLength(0);
+    });
+  });
 });
