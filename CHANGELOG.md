@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [v2.10.0](https://github.com/France-ioi/AlgoreaServerless/compare/v2.9.0...v2.10.0) - 2026-12-24
+
+- handle inbound `items_unlocked` events: store and push an `items.unlocked` notification (`unlockSourceItemId`, `unlockedItemIds`, `participantId`, `direct`) to the participant, or to `member_ids` when present; omit the submitter when the unlock is direct and the item displays unlocks
+
 ## [v2.9.0](https://github.com/France-ioi/AlgoreaServerless/compare/v2.8.1...v2.9.0) - 2026-12-17
 
 - publish `filename` on `group_results_export_requested`: the ZIP name signed into the presigned PUT, so the worker uploads with that name (it rebuilds the name only when `filename` is absent)
