@@ -27,7 +27,6 @@ provider:
     BACKEND_PUBLIC_KEY: ${env:BACKEND_PUBLIC_KEY}
     TABLE_FORUM: alg-sls-${opt:stage, 'dev'}-forum
     TABLE_NOTIFICATIONS: alg-sls-${opt:stage, 'dev'}-notifications
-    TABLE_ITEMS_UNLOCKED_DEDUPE: alg-sls-${opt:stage, 'dev'}-items-unlocked-dedupe
     TABLE_CONNECTIONS: alg-sls-${opt:stage, 'dev'}-connections
     TABLE_STATS: alg-sls-${opt:stage, 'dev'}-stats
     TABLE_ACTIVE_USERS: alg-sls-${opt:stage, 'dev'}-active-users
@@ -65,7 +64,6 @@ provider:
           Resource:
             - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/alg-sls-${opt:stage, 'dev'}-forum"
             - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/alg-sls-${opt:stage, 'dev'}-notifications"
-            - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/alg-sls-${opt:stage, 'dev'}-items-unlocked-dedupe"
             - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/alg-sls-${opt:stage, 'dev'}-connections"
             - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/alg-sls-${opt:stage, 'dev'}-connections/index/*"
             - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/alg-sls-${opt:stage, 'dev'}-stats"
@@ -128,20 +126,6 @@ resources:
             KeyType: HASH
           - AttributeName: creationTime
             KeyType: RANGE
-    ItemsUnlockedDedupeTable:
-      Type: AWS::DynamoDB::Table
-      Properties:
-        TableName: alg-sls-${opt:stage, 'dev'}-items-unlocked-dedupe
-        BillingMode: PAY_PER_REQUEST
-        TimeToLiveSpecification:
-          AttributeName: ttl
-          Enabled: true
-        AttributeDefinitions:
-          - AttributeName: claimId
-            AttributeType: S
-        KeySchema:
-          - AttributeName: claimId
-            KeyType: HASH
     ConnectionsTable:
       Type: AWS::DynamoDB::Table
       Properties:

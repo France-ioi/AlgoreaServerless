@@ -2,7 +2,6 @@
 // cannot do this: it executes in another process, and only the db project runs it.
 process.env.TABLE_FORUM = 'alg-sls-test-forum';
 process.env.TABLE_NOTIFICATIONS = 'alg-sls-test-notifications';
-process.env.TABLE_ITEMS_UNLOCKED_DEDUPE = 'alg-sls-test-items-unlocked-dedupe';
 process.env.TABLE_CONNECTIONS = 'alg-sls-test-connections';
 process.env.TABLE_STATS = 'alg-sls-test-stats';
 process.env.TABLE_ACTIVE_USERS = 'alg-sls-test-active-users';

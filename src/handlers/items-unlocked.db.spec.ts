@@ -10,7 +10,7 @@ jest.mock('../websocket-client', () => ({
 import { handleItemsUnlocked } from './items-unlocked';
 import { ItemsUnlockedPayload } from '../events/items-unlocked';
 import { EventEnvelope } from '../utils/lambda-eventbus-server';
-import { Notifications, notificationsTable } from '../dbmodels/notifications';
+import { Notifications } from '../dbmodels/notifications';
 import { UserConnections } from '../dbmodels/user-connections';
 import { docClient } from '../dynamodb';
 import { NotificationAction } from '../ws-messages';
@@ -57,13 +57,13 @@ describe('handleItemsUnlocked', () => {
       Promise.resolve(connectionIds.map((id: string) => ({ success: true, connectionId: id }))));
   });
 
-  it('stores an items-unlocked notification for a user participant', async () => {
+  it('stores an items.unlocked notification for a user participant', async () => {
     const payload = createMockPayload();
     await handleItemsUnlocked(payload, createMockEnvelope(payload));
 
     const stored = await notifications.getNotifications('101', 10);
     expect(stored).toHaveLength(1);
-    expect(stored[0]?.notificationType).toBe('items-unlocked');
+    expect(stored[0]?.notificationType).toBe('items.unlocked');
     expect(stored[0]?.payload).toEqual({
       unlockSourceItemId: '50',
       unlockedItemIds: [ '60', '61' ],
@@ -87,7 +87,7 @@ describe('handleItemsUnlocked', () => {
         action: NotificationAction.New,
         notification: {
           sk: stored[0]?.sk,
-          notificationType: 'items-unlocked',
+          notificationType: 'items.unlocked',
           payload: {
             unlockSourceItemId: '50',
             unlockedItemIds: [ '60', '61' ],
@@ -111,7 +111,7 @@ describe('handleItemsUnlocked', () => {
     for (const memberId of [ '201', '202', '203' ]) {
       const stored = await notifications.getNotifications(memberId, 10);
       expect(stored).toHaveLength(1);
-      expect(stored[0]?.notificationType).toBe('items-unlocked');
+      expect(stored[0]?.notificationType).toBe('items.unlocked');
       expect(stored[0]?.payload).toEqual({
         unlockSourceItemId: '50',
         unlockedItemIds: [ '60', '61' ],
@@ -182,52 +182,6 @@ describe('handleItemsUnlocked', () => {
     const stored = await notifications.getNotifications('101', 10);
     expect(stored).toHaveLength(1);
     expect(stored[0]?.payload.participantId).toBe('101');
-  });
-
-  it('creates no duplicate notification when the same event is delivered twice', async () => {
-    await userConnections.insert(connUser, '101');
-    const payload = createMockPayload();
-    const envelope = createMockEnvelope(payload);
-
-    await handleItemsUnlocked(payload, envelope);
-    await handleItemsUnlocked(payload, envelope);
-
-    expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
-    expect(mockSend).toHaveBeenCalledTimes(1);
-  });
-
-  it('creates no duplicate notification when the same event is delivered concurrently', async () => {
-    await userConnections.insert(connUser, '101');
-    const payload = createMockPayload();
-    const envelope = createMockEnvelope(payload);
-    const originalInsert = notifications.insertWithSk.bind(notifications);
-    jest.spyOn(notificationsTable, 'insertWithSk').mockImplementation(async (userId, sk, notification) => {
-      // Hold the write so a second delivery can observe the in-flight claim.
-      await new Promise(resolve => setTimeout(resolve, 80));
-      return originalInsert(userId, sk, notification);
-    });
-
-    await Promise.all([
-      handleItemsUnlocked(payload, envelope),
-      handleItemsUnlocked(payload, envelope),
-    ]);
-
-    expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
-    expect(mockSend).toHaveBeenCalledTimes(1);
-  });
-
-  it('delivers the notification on retry after the first notify failed', async () => {
-    const payload = createMockPayload();
-    const envelope = createMockEnvelope(payload);
-    const insert = jest.spyOn(notificationsTable, 'insertWithSk').mockRejectedValueOnce(new Error('notify write failed'));
-
-    await expect(handleItemsUnlocked(payload, envelope)).rejects.toThrow('notify write failed');
-    expect(await notifications.getNotifications('101', 10)).toHaveLength(0);
-
-    insert.mockRestore();
-    await handleItemsUnlocked(payload, envelope);
-
-    expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
   });
 
   it('stores a second notification when a different unlock arrives for the same user', async () => {
