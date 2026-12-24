@@ -15,6 +15,7 @@ The stored notification and the live push are independent: a user with an open t
 | `forum.new_message` | forum message post, to followers who missed the live push ([forum.md](forum.md)) | `{ participantId, itemId, authorId, time, text, uuid }` |
 | `group_results_export.ready` | export completion ([group-results-export.md](group-results-export.md)) | `{ exportId, groupId, groupName, items, filename, sizeBytes, expiresAt }` |
 | `group_results_export.failed` | export completion | `{ exportId, groupId, groupName, items, error }` |
+| `items.unlocked` | `items_unlocked` event handler | `{ unlockSourceItemId, unlockedItemIds, participantId, direct }` (item ids only, no titles) |
 
 Payloads are schemaless in storage; coordinate new types with the frontend.
 
