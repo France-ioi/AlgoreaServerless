@@ -73,6 +73,15 @@ export default async (): Promise<void> => {
       ],
     },
     {
+      TableName: 'alg-sls-test-items-unlocked-dedupe',
+      AttributeDefinitions: [
+        { AttributeName: 'claimId', AttributeType: 'S' as const },
+      ],
+      KeySchema: [
+        { AttributeName: 'claimId', KeyType: 'HASH' as const },
+      ],
+    },
+    {
       TableName: 'alg-sls-test-connections',
       AttributeDefinitions: [
         { AttributeName: 'connectionId', AttributeType: 'S' as const },

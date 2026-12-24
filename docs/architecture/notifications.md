@@ -21,9 +21,9 @@ Payloads are schemaless in storage; coordinate new types with the frontend.
 
 ## Unlock notifications (`src/handlers/items-unlocked.ts`)
 
-`items_unlocked` resolves recipients as `member_ids` when that field is present, including an empty list; otherwise `participant_id` (user participant). A direct unlock with `displays_unlocks` true omits `submitter_id`. Propagated unlocks notify every recipient.
+`items_unlocked` resolves recipients as `member_ids` when that field is present, including an empty list. An absent `member_ids` means a user participant, so `participant_id` is notified. A direct unlock with `displays_unlocks` true omits `submitter_id`. Propagated unlocks notify every recipient.
 
-Each recipient is notified at most once per fingerprint of participant, unlock source and unlocked item ids. The claim is a write-once row in `TABLE_NOTIFICATIONS` under `items-unlocked-dedupe#…`, with a one-day TTL, so `GET /notifications` never returns it. The claim starts as `pending` and becomes `delivered` only after `notifyUser` succeeds, so a retry after a failed first notify can still deliver.
+Each recipient is notified at most once per fingerprint of participant, unlock source and unlocked item ids. The claim is a write-once row in `TABLE_ITEMS_UNLOCKED_DEDUPE`, with a one-day TTL. Only the claim owner notifies. A pending or delivered claim is left alone. The claim starts as `pending` and becomes `delivered` after `notifyUser` succeeds. If `notifyUser` fails, the claim is released so a later delivery can still notify.
 
 ## REST
 

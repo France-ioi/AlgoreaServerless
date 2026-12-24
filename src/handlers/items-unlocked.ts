@@ -1,7 +1,7 @@
 import { EventEnvelope } from '../utils/lambda-eventbus-server';
 import { ItemsUnlockedPayload } from '../events/items-unlocked';
 import { notifyUser } from '../services/notify-user';
-import { notificationsTable } from '../dbmodels/notifications';
+import { itemsUnlockedDedupeTable } from '../dbmodels/items-unlocked-dedupe';
 
 export const ITEMS_UNLOCKED_NOTIFICATION_TYPE = 'items-unlocked';
 
@@ -46,16 +46,15 @@ async function notifyRecipientOnce(
   fingerprint: string,
   notification: { notificationType: string, payload: Record<string, unknown> },
 ): Promise<void> {
-  const claimed = await notificationsTable.claimItemsUnlockedDedupe(userId, fingerprint);
-  if (!claimed) {
-    const status = await notificationsTable.getItemsUnlockedDedupeStatus(userId, fingerprint);
-    if (status === 'delivered') return;
-    if (await notificationsTable.hasItemsUnlockedNotification(userId, notification.payload)) {
-      await notificationsTable.markItemsUnlockedDedupeDelivered(userId, fingerprint);
-      return;
-    }
-  }
+  const claimed = await itemsUnlockedDedupeTable.claim(userId, fingerprint);
+  // A pending or delivered claim means another delivery already owns this unlock.
+  if (!claimed) return;
 
-  await notifyUser(userId, notification);
-  await notificationsTable.markItemsUnlockedDedupeDelivered(userId, fingerprint);
+  try {
+    await notifyUser(userId, notification);
+  } catch (err) {
+    await itemsUnlockedDedupeTable.release(userId, fingerprint);
+    throw err;
+  }
+  await itemsUnlockedDedupeTable.markDelivered(userId, fingerprint);
 }

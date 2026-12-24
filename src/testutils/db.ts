@@ -14,6 +14,12 @@ const getNotificationsTableName = (): string => {
   return tableName;
 };
 
+const getItemsUnlockedDedupeTableName = (): string => {
+  const tableName = process.env.TABLE_ITEMS_UNLOCKED_DEDUPE;
+  if (!tableName) throw new Error('TABLE_ITEMS_UNLOCKED_DEDUPE environment variable not set');
+  return tableName;
+};
+
 const getConnectionsTableName = (): string => {
   const tableName = process.env.TABLE_CONNECTIONS;
   if (!tableName) throw new Error('TABLE_CONNECTIONS environment variable not set');
@@ -110,6 +116,7 @@ export const clearTable = async (): Promise<void> => {
   await Promise.all([
     clearTableByKeys(getForumTableName(), 'pk', 'sk'),
     clearTableByKeys(getNotificationsTableName(), 'userId', 'creationTime'),
+    clearTableByPk(getItemsUnlockedDedupeTableName(), 'claimId'),
     clearTableByPk(getConnectionsTableName(), 'connectionId'),
     clearTableByKeys(getStatsTableName(), 'pk', 'sk'),
     clearTableByPk(getActiveUsersTableName(), 'userId'),

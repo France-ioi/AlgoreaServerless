@@ -9,15 +9,6 @@ import { safeParseArray } from '../utils/zod-utils';
 export const NOTIFICATION_TTL_SECONDS = 60 * 60 * 24 * 60;
 
 /**
- * Duplicate `items_unlocked` deliveries are expected from EventBridge retries.
- * Keep the claim shorter than the notification TTL so a late identical unlock
- * can notify again after a day, while still covering typical retry windows.
- */
-export const ITEMS_UNLOCKED_DEDUPE_TTL_SECONDS = 60 * 60 * 24;
-
-const ITEMS_UNLOCKED_DEDUPE_SK = 0;
-
-/**
  * Calculates the TTL value for a notification in seconds since epoch.
  */
 export function notificationTtl(): number {
@@ -77,48 +68,6 @@ export class Notifications extends Table {
   }
 
   /**
-   * Claim a write-once dedupe row for one user and unlock fingerprint.
-   * Returns true when this caller owns the claim.
-   */
-  async claimItemsUnlockedDedupe(userId: string, fingerprint: string): Promise<boolean> {
-    return this.insertIfNotExists({
-      userId: itemsUnlockedDedupePk(userId, fingerprint),
-      creationTime: ITEMS_UNLOCKED_DEDUPE_SK,
-      status: 'pending',
-      ttl: Math.floor(Date.now() / 1000) + ITEMS_UNLOCKED_DEDUPE_TTL_SECONDS,
-    });
-  }
-
-  async getItemsUnlockedDedupeStatus(
-    userId: string, fingerprint: string,
-  ): Promise<'pending' | 'delivered' | undefined> {
-    const results = await this.query({
-      pk: itemsUnlockedDedupePk(userId, fingerprint),
-      projectionAttributes: [ 'status' ],
-      limit: 1,
-    });
-    const status = results[0]?.status;
-    if (status === 'pending' || status === 'delivered') return status;
-    return undefined;
-  }
-
-  async markItemsUnlockedDedupeDelivered(userId: string, fingerprint: string): Promise<void> {
-    await this.sqlWrite({
-      query: `UPDATE "${this.tableName}" SET status = ? WHERE userId = ? AND creationTime = ?`,
-      params: [ 'delivered', itemsUnlockedDedupePk(userId, fingerprint), ITEMS_UNLOCKED_DEDUPE_SK ],
-    });
-  }
-
-  async hasItemsUnlockedNotification(userId: string, payload: Record<string, unknown>): Promise<boolean> {
-    const stored = await this.getNotifications(userId, 50);
-    return stored.some(notification =>
-      notification.notificationType === 'items-unlocked' &&
-      notification.payload.unlockSourceItemId === payload.unlockSourceItemId &&
-      notification.payload.participantId === payload.participantId &&
-      JSON.stringify(notification.payload.unlockedItemIds) === JSON.stringify(payload.unlockedItemIds));
-  }
-
-  /**
    * Insert a notification with a pre-determined sk (timestamp).
    * Useful when sk needs to be known upfront (e.g., for parallel WS delivery).
    */
@@ -167,10 +116,6 @@ export class Notifications extends Table {
       });
     }
   }
-}
-
-function itemsUnlockedDedupePk(userId: string, fingerprint: string): string {
-  return `items-unlocked-dedupe#${userId}#${fingerprint}`;
 }
 
 /** Singleton instance for use across the application */

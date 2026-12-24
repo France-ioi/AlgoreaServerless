@@ -173,6 +173,17 @@ describe('handleItemsUnlocked', () => {
     expect(await notifications.getNotifications('900', 10)).toHaveLength(0);
   });
 
+  it('notifies the user participant when member_ids is absent', async () => {
+    const payload = createMockPayload();
+    expect(payload.member_ids).toBeUndefined();
+
+    await handleItemsUnlocked(payload, createMockEnvelope(payload));
+
+    const stored = await notifications.getNotifications('101', 10);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.payload.participantId).toBe('101');
+  });
+
   it('creates no duplicate notification when the same event is delivered twice', async () => {
     await userConnections.insert(connUser, '101');
     const payload = createMockPayload();
@@ -180,6 +191,26 @@ describe('handleItemsUnlocked', () => {
 
     await handleItemsUnlocked(payload, envelope);
     await handleItemsUnlocked(payload, envelope);
+
+    expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
+    expect(mockSend).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates no duplicate notification when the same event is delivered concurrently', async () => {
+    await userConnections.insert(connUser, '101');
+    const payload = createMockPayload();
+    const envelope = createMockEnvelope(payload);
+    const originalInsert = notifications.insertWithSk.bind(notifications);
+    jest.spyOn(notificationsTable, 'insertWithSk').mockImplementation(async (userId, sk, notification) => {
+      // Hold the write so a second delivery can observe the in-flight claim.
+      await new Promise(resolve => setTimeout(resolve, 80));
+      return originalInsert(userId, sk, notification);
+    });
+
+    await Promise.all([
+      handleItemsUnlocked(payload, envelope),
+      handleItemsUnlocked(payload, envelope),
+    ]);
 
     expect(await notifications.getNotifications('101', 10)).toHaveLength(1);
     expect(mockSend).toHaveBeenCalledTimes(1);

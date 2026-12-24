@@ -10,7 +10,7 @@ Set in `serverless.yml` (`provider.environment`); `useDotenv: true` loads `.env`
 | `API_BASE` | env, default `sls` | REST path prefix |
 | `BACKEND_PUBLIC_KEY` | env | PEM public key for JWT verification |
 | `NO_SIG_CHECK` | env, default `0` | `1` skips JWT signature checks; `dev` stage only |
-| `TABLE_FORUM`, `TABLE_CONNECTIONS`, `TABLE_NOTIFICATIONS`, `TABLE_STATS`, `TABLE_ACTIVE_USERS`, `TABLE_USER_TASK_ACTIVITIES`, `TABLE_USER_TASK_STATS` | computed `alg-sls-{stage}-<name>` | table names ([database.md](database.md)) |
+| `TABLE_FORUM`, `TABLE_CONNECTIONS`, `TABLE_NOTIFICATIONS`, `TABLE_ITEMS_UNLOCKED_DEDUPE`, `TABLE_STATS`, `TABLE_ACTIVE_USERS`, `TABLE_USER_TASK_ACTIVITIES`, `TABLE_USER_TASK_STATS` | computed `alg-sls-{stage}-<name>` | table names ([database.md](database.md)) |
 | `APIGW_ENDPOINT` | env | API Gateway Management API endpoint for WS pushes |
 | `EVENT_BUS_NAME` | env, default `algorea` | bus for outbound events |
 | `EXPORTS_BUCKET` | env, default `''` | S3 bucket for export ZIPs, provided by ops. The empty default only lets CI resolve the file; runtime rejects it |
