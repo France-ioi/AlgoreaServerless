@@ -163,6 +163,18 @@ describe('handleItemsUnlocked', () => {
     });
   });
 
+  it('notifies a repeated team member only once', async () => {
+    const payload = createMockPayload({
+      participant_id: '900',
+      submitter_id: '201',
+      member_ids: [ '201', '202', '201' ],
+    });
+    await handleItemsUnlocked(payload, createMockEnvelope(payload));
+
+    expect(await notifications.getNotifications('201', 10)).toHaveLength(1);
+    expect(await notifications.getNotifications('202', 10)).toHaveLength(1);
+  });
+
   it('notifies nobody when member_ids is present and empty', async () => {
     const payload = createMockPayload({
       participant_id: '900',

@@ -54,7 +54,7 @@ Module registration functions are wired in `src/handlers.ts` via `ebServer.regis
 | `grade_saved` | `handlers/task-validation-broadcast.ts` | if `validated && score_improved`: push `liveActivity.validation.new` |
 | `grade_saved` | `handlers/task-activity-score.ts` | log score activity, update task-stats score milestones |
 | `group_results_export_completed` | `group-results-exports/handlers/on-export-completed.ts` | notify the requester ([group-results-export.md](group-results-export.md)) |
-| `items_unlocked` | `handlers/items-unlocked.ts` | store and push `items.unlocked` notifications ([notifications.md](notifications.md)) |
+| `items_unlocked` | `handlers/items-unlocked.ts` | store and push `items.unlocked` notifications ([notifications.md](notifications.md)). Payload: `participant_id`, `unlock_source_item_id`, `unlocked_item_ids`, `direct`; direct unlocks also `submitter_id`, `displays_unlocks`, `answer_id`, `attempt_id`. A team event carries current `member_ids`; a user event omits that field. |
 
 ## Outbound events (`src/lib/eventbridge.ts`)
 
